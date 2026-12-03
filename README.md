@@ -5,7 +5,7 @@ Atividade em grupo: expansão de um fluxo de atendimento multiagentes no n8n usa
 
 ## Link do chat (n8n)
 
-Teste o fluxo pelo chat público: https://grupo-multiagentes.app.n8n.cloud/webhook/00000000-0000-0000-0000-000000000000/chat
+Teste o fluxo pelo chat público: http://localhost:5678/webhook/cf42c500-ac52-488b-bef1-b8843d94d7ba/chat
 
 ## Como funciona
 
