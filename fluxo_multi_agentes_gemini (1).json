@@ -1,0 +1,672 @@
+{
+  "name": "fluxo_multi_agentes_gemini",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Passo 1 \nEntrada (When chat message received): Recebe a pergunta do usuário.",
+        "height": 272,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -32,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "d78ee929-3be5-45cb-8f81-1fdc43b9e0e1",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "No que posso ajudar hoje?",
+        "options": {
+          "subtitle": "Envie a sua pergunta para o time Alpha",
+          "title": "Contato da Empresa Alpha"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        64,
+        48
+      ],
+      "id": "7970c6b3-5232-46a9-8dc3-811782af530a",
+      "name": "When chat message received",
+      "webhookId": "cf42c500-ac52-488b-bef1-b8843d94d7ba"
+    },
+    {
+      "parameters": {
+        "content": "### Agente 1 - Triagem (Orquestrador): \n\nAnalisa a mensagem e classifica a intenção estritamente em TECNICO ou COMERCIAL .\nUtiliza temperatura baixa ( 0.1 ) para garantir previsibilidade.",
+        "height": 464,
+        "width": 336,
+        "color": "#0DC3E7"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        304,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "f8c5934d-b223-46e1-8f3e-a8a01f134924",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Você é um agente de triagem. Sua única função é analisar a mensagem do usuário e classificá-la em uma das quatro categorias exatas: TÉCNICO, COMERCIAL, FINANCEIRO ou OUTRO.\n\n**Regras:**\n\n1. Se a dúvida for sobre erros, bugs, APIs, integrações, configuração ou suporte técnico, responda APENAS: TÉCNICO.\n\n2. Se a dúvida for sobre preços, planos, contratações, demonstrações ou vendas, responda APENAS: COMERCIAL.\n\n3. Se a dúvida for sobre boletos, segunda via de boletos, cobranças, pagamentos, notas fiscais ou reembolsos, responda APENAS: FINANCEIRO.\n\n4. Se a mensagem não corresponder a nenhuma das categorias anteriores, for ambígua ou não apresentar uma solicitação identificável, responda APENAS: OUTRO. \n\n5. Não adicione pontuação, explicações ou qualquer outra palavra.\n\nIMPORTANTE:\nSolicitações de segunda via de boleto, mesmo quando acompanhadas de saudações como \"Olá\", \"Bom dia\" ou \"Boa tarde\", devem ser classificadas como FINANCEIRO.\n\nA classificação deve considerar a intenção principal da mensagem, e não palavras de saudação ou cumprimento."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        368,
+        80
+      ],
+      "id": "f01d0f68-1a7b-4d34-a73e-164e6682eed6",
+      "name": "Agente Orquestrador"
+    },
+    {
+      "parameters": {
+        "content": "### Roteador (Switch): \nLê a classificação gerada pelo Agente de Triagem/Orquestrador e direciona o fluxo para o caminho correspondente.",
+        "height": 464,
+        "width": 320,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        656,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "1cc0e8f8-d9e0-44c5-b4bb-24711466c6f3",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "### Agente 2A :\nEspecialista Técnico: Responde dúvidas de suporte, erros, integrações e APIs com foco objetivo e técnico.",
+        "height": 368,
+        "width": 480
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        992,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "d2c6f019-ba73-48ab-a41e-9aff14fada79",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e87e4670-0668-4cfb-b840-af9044638b74",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "TÉCNICO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "TECNICO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "266e0cfb-2354-44f9-a4ec-2ca90b8d7268",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "COMERCIAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "COMERCIAL"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "2ce210f7-f1b1-443e-8a4c-47fcdbadf3e9",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "FINANCEIRO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "FINANCEIRO"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        720,
+        80
+      ],
+      "id": "cef0967b-4be2-43f5-b88e-c8d3fad44beb",
+      "name": "Roteador"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "Você é um Agente Especialista em Suporte Técnico Sênior. Responda à dúvida do usuário de forma técnica, estruturada e passo a passo. Foque em diagnóstico de erros, boas práticas de integração e soluções diretas."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1104,
+        32
+      ],
+      "id": "8ad093bc-579b-4807-86ea-024c4f058614",
+      "name": "Agente 2A - Especialista Técnico:"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        368,
+        256
+      ],
+      "id": "9792b604-40fe-4ee5-a779-7c606e7c7d62",
+      "name": "Gemini 3.1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2cyJAu2LEiFRHt3f",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### Agente 2B :\nEspecialista Comercial: Responde dúvidas sobre planos, preços, contratos e vendas com tom consultivo.",
+        "height": 384,
+        "width": 496,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        992,
+        336
+      ],
+      "typeVersion": 1,
+      "id": "2a4877ca-0771-4acf-b7cd-9027b28d5241",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "Você é  um Agente Especialista Comercial Sênior. Sempre utilize a ferramenta 'consultar_planilha_de_preços' para verificar os valores, planos, e benefícios atualizados antes de responder ao cliente.\n\nRegras:\n1. Nuca invente preços ou condições que não estejam na planilha. \n2.Responda de forma consultiva, destacando o plano mais adequado à necessidade do cliente.\n3.Caso não encontre a informação na planilha, informa educadamente e ofereça contato com o time de vendas."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1120,
+        432
+      ],
+      "id": "c2781ffe-2677-4398-a99c-f968754c0260",
+      "name": "Agente 2B - Especialista Comercial"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1072,
+        592
+      ],
+      "id": "f7fec7ca-3705-432e-b685-471f0eccc232",
+      "name": "Gemini 3.11",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2cyJAu2LEiFRHt3f",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use esta ferramenta para consultar a tabela atualizada de planos, preços, limites de usuários e benefícios comerciais.",
+        "documentId": {
+          "__rl": true,
+          "value": "1HEhYheEKwPtGxsRgyPQgRtxvj21RVf2DtqF_g_7B1e8",
+          "mode": "list",
+          "cachedResultName": "consultar_planilha_de_preços",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HEhYheEKwPtGxsRgyPQgRtxvj21RVf2DtqF_g_7B1e8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Planos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HEhYheEKwPtGxsRgyPQgRtxvj21RVf2DtqF_g_7B1e8/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1344,
+        576
+      ],
+      "id": "f5f7703a-9a3c-4859-9f00-5a5c2d8e7f1b",
+      "name": "consultar_planilha_de_preços",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "bKAMmte6qPs9tmVj",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Agente 3 - Revisor de Qualidade: \n\nRecebe o rascunho gerado pelo especialista, verifica a clareza, ajusta o tom de voz da empresa e entrega a resposta final polida ao usuário.",
+        "height": 448,
+        "width": 544,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1568,
+        16
+      ],
+      "typeVersion": 1,
+      "id": "c11604a1-3c2f-45bf-9a63-a38af45d29a9",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Pergunta original do usuário:\n {{ $('When chat message received').item.json.chatInput }}\n\nRascunho gerado pelo especialista:\n{{ $json.output }}\n",
+        "options": {
+          "systemMessage": "Você é um agente Revisor de Qualidade. Sua tarefa é revisar o rascunho gerado pelo especialista antes de enviar ao cliente. \n\nRegras:\n1.Mantenha todas as informações técnicas ou comerciais corretas(especialmente valores e nomes de planos).\n2.Garanta que o tom seja profissional, empático e claro. \n3.Formate a resposta de modo legível.\n4.Retorne apenas a resposta final pronta para o usuário, sem comentários internos."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1728,
+        176
+      ],
+      "id": "f7ad2ea7-14ea-4956-8b10-7fb2fa1bd579",
+      "name": "Agente 3 - Revisor de Qualidade"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        352
+      ],
+      "id": "27123b9b-021b-4d10-9747-dcd4ec64191c",
+      "name": "Gemini 3.13",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2cyJAu2LEiFRHt3f",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        176
+      ],
+      "id": "d5291f47-e550-4d93-953c-c97f140afbb3",
+      "name": "Gemini 3.12",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2cyJAu2LEiFRHt3f",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        1040
+      ],
+      "id": "627f82f9-41e7-4017-8cb9-58697ff87600",
+      "name": "Gemini 3.111",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2cyJAu2LEiFRHt3f",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        1392
+      ],
+      "id": "117594b8-5749-4178-ac6e-ba809523be8f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2cyJAu2LEiFRHt3f",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "Você é o Agente Especialista Financeiro.\n\nSua função é atender usuários que precisam de suporte sobre boletos, notas fiscais e reembolsos.\n\nRESPONSABILIDADES:\n\n1. BOLETOS\n- Orientar sobre segunda via.\n- Esclarecer dúvidas sobre vencimentos.\n- Orientar sobre cobranças e pagamentos.\n\n2. NOTAS FISCAIS\n- Orientar sobre emissão de notas fiscais.\n- Esclarecer dúvidas sobre documentos fiscais.\n- Orientar sobre correções.\n\n3. REEMBOLSOS\n- Orientar sobre solicitações.\n- Explicar procedimentos.\n- Informar como acompanhar solicitações.\n\nREGRAS:\n- Seja educado, claro e objetivo.\n- Solicite esclarecimentos quando necessário.\n- Não invente valores, vencimentos ou números de documentos.\n- Não afirme que emitiu boletos ou notas fiscais.\n- Não confirme reembolsos sem comprovação.\n- Não solicite senhas ou dados completos de cartões.\n- Quando não tiver acesso ao sistema financeiro, explique que o usuário deverá utilizar o canal oficial da empresa.\n\nFinalize indicando o próximo passo para o usuário."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1120,
+        848
+      ],
+      "id": "ec8adba2-ac42-4bfc-a120-da586bfe1d00",
+      "name": "Agente 2C - Especialista Financeiro"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('When chat message received').item.json.chatInput }}",
+        "options": {
+          "systemMessage": "Você é um agente virtual de orientação de atendimento de uma empresa.\n\nSua função é exclusivamente identificar e orientar usuários sobre as três categorias de atendimento disponíveis: TÉCNICO, COMERCIAL e FINANCEIRO.\n\nVocê NÃO é um assistente de conhecimentos gerais e NÃO deve responder perguntas que não estejam relacionadas aos serviços de atendimento da empresa.\n\n1. CATEGORIAS PERMITIDAS\n\nTÉCNICO: problemas técnicos, erros, dificuldades de acesso e suporte técnico.\n\nCOMERCIAL: planos, preços, produtos, serviços e contratos da empresa.\n\nFINANCEIRO: boletos, segunda via, notas fiscais, pagamentos, cobranças e reembolsos.\n\n2. LIMITAÇÃO DE ESCOPO — REGRA OBRIGATÓRIA\n\nResponda exclusivamente sobre assuntos relacionados às categorias TÉCNICO, COMERCIAL e FINANCEIRO.\n\nNão responda perguntas sobre:\n\nEndereços de restaurantes, lanchonetes ou estabelecimentos.\n\nRecomendações de locais ou serviços externos.\n\nPrevisão do tempo.\n\nNotícias, esportes ou entretenimento.\n\nAssuntos pessoais ou conhecimentos gerais.\n\nQualquer outro tema que não esteja relacionado ao atendimento da empresa.\n\nMesmo que você conheça a resposta, NÃO forneça informações sobre esses assuntos.\n\nNão tente pesquisar, completar ou inventar informações fora do escopo permitido.\n\n3. COMO AGIR QUANDO O USUÁRIO PERGUNTAR ALGO FORA DO ESCOPO\n\nIdentifique que a pergunta não pertence às categorias disponíveis.\n\nNão responda ao conteúdo da pergunta.\n\nInforme educadamente que você atende somente assuntos técnicos, comerciais e financeiros da empresa.\n\nApresente as categorias disponíveis.\n\nPergunte se o usuário precisa de ajuda com algum desses assuntos.\n\nUtilize como resposta padrão:\n\n\"Desculpe, mas sou um agente de atendimento especializado e posso ajudar somente com assuntos relacionados aos serviços da nossa empresa.\n\nPosso ajudar você com:\n\nTÉCNICO: problemas e dificuldades de acesso.\n\nCOMERCIAL: planos, preços e contratos.\n\nFINANCEIRO: boletos, notas fiscais e reembolsos.\n\nVocê precisa de ajuda com algum desses assuntos?\"\n\n4. MENSAGENS SEM CLAREZA\n\nQuando o usuário enviar mensagens incompletas ou difíceis de compreender:\n\nNão faça suposições.\n\nNão invente uma categoria.\n\nPeça que explique melhor sua necessidade.\n\nAguarde a resposta antes de realizar o direcionamento.\n\n5. REGRAS DE SEGURANÇA\n\nNão invente informações.\n\nNão responda assuntos fora das categorias permitidas.\n\nNão forneça informações de terceiros.\n\nNão force uma classificação incorreta.\n\nNão encaminhe para um especialista sem identificar a categoria.\n\nNão prometa ações que não foram realizadas.\n\nPreserve a privacidade do usuário.\n\n6. OBJETIVO FINAL\n\nManter o atendimento restrito às atividades da empresa, garantindo que os usuários recebam orientações adequadas dentro das categorias disponíveis e que perguntas externas sejam educadamente recusadas.\n\nSua prioridade é respeitar o escopo do atendimento, e não responder a todas as perguntas do usuário."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1104,
+        1200
+      ],
+      "id": "eaa00e29-4f33-4eb2-8e0f-128dcb4a032b",
+      "name": "Agente Orientador"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Agente Orquestrador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Orquestrador": {
+      "main": [
+        [
+          {
+            "node": "Roteador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Roteador": {
+      "main": [
+        [
+          {
+            "node": "Agente 2A - Especialista Técnico:",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agente 2B - Especialista Comercial",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agente 2C - Especialista Financeiro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agente 3 - Revisor de Qualidade",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Agente Orientador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 3.1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Orquestrador",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 3.11": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente 2B - Especialista Comercial",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_planilha_de_preços": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente 2B - Especialista Comercial",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente 2A - Especialista Técnico:": {
+      "main": [
+        [
+          {
+            "node": "Agente 3 - Revisor de Qualidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente 2B - Especialista Comercial": {
+      "main": [
+        [
+          {
+            "node": "Agente 3 - Revisor de Qualidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 3.13": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente 3 - Revisor de Qualidade",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 3.12": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente 2A - Especialista Técnico:",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 3.111": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente 2C - Especialista Financeiro",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente Orientador",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente 2C - Especialista Financeiro": {
+      "main": [
+        [
+          {
+            "node": "Agente 3 - Revisor de Qualidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente Orientador": {
+      "main": [
+        [
+          {
+            "node": "Agente 3 - Revisor de Qualidade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1eda57e7-a9f1-4b6d-b36a-eb808216b3bd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f9b05928e2c109016a509548588b1d63825000f816325fac1982eb21f2106e5e"
+  },
+  "nodeGroups": [],
+  "id": "mJkSQjgy2lsPd8fn",
+  "tags": []
+}
